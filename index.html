@@ -88,7 +88,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};wi
 const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h||w;const g=c.getContext('2d');f?.(g,c);return c};
 const photos=[null,null],heads=[canvas(256),canvas(256)];
 // cabeça do comandante: rosto + capacete
-function drawHead(i){const c=heads[i],g=c.getContext('2d');g.clearRect(0,0,256,256);const hc=i?['#5b6a4a','#2c3524']:['#c2a878','#6d5836'],band=i?'#3b9bff':'#ff5a2e';
+function drawHead(i){const c=heads[i],g=c.getContext('2d');g.clearRect(0,0,256,256);if(photos[i]&&!pl[i]?.bot){g.fillStyle=i?'#3b9bff':'#ff5a2e';g.beginPath();g.arc(128,128,126,0,7);g.fill();g.save();g.beginPath();g.arc(128,128,113,0,7);g.clip();g.drawImage(photos[i],15,15,226,226);g.restore();return pub(i)}const hc=i?['#5b6a4a','#2c3524']:['#c2a878','#6d5836'],band=i?'#3b9bff':'#ff5a2e';
  g.fillStyle=hc[1];g.beginPath();g.ellipse(128,140,104,100,0,0,7);g.fill();
  g.save();g.beginPath();g.ellipse(128,146,86,98,0,0,7);g.clip();
  if(pl[i]?.bot){/*ROBO*/const s=g.createLinearGradient(40,40,210,240);s.addColorStop(0,'#aab3b8');s.addColorStop(1,'#525b61');g.fillStyle=s;g.fillRect(0,0,256,256);g.fillStyle='#14181b';g.fillRect(56,112,144,44);for(const x of[94,162]){g.fillStyle='#ff3b22';g.beginPath();g.arc(x,134,15,0,7);g.fill();g.fillStyle='#ffd0b8';g.beginPath();g.arc(x-4,130,5,0,7);g.fill()}g.fillStyle='#14181b';for(let k=0;k<6;k++)g.fillRect(88+k*14,184,8,28)}
@@ -100,7 +100,8 @@ function drawHead(i){const c=heads[i],g=c.getContext('2d');g.clearRect(0,0,256,2
  const h=g.createLinearGradient(0,0,0,100);h.addColorStop(0,hc[0]);h.addColorStop(1,hc[1]);g.fillStyle=h;g.beginPath();g.moveTo(18,112);g.bezierCurveTo(14,-28,242,-28,238,112);g.quadraticCurveTo(128,72,18,112);g.fill();
  g.strokeStyle=band;g.lineWidth=11;g.beginPath();g.moveTo(21,96);g.quadraticCurveTo(128,54,235,96);g.stroke();g.fillStyle='#ffffff30';g.beginPath();g.ellipse(92,34,40,14,-.4,0,7);g.fill();
  g.strokeStyle='#2a2118';g.lineWidth=8;g.beginPath();g.moveTo(28,112);g.quadraticCurveTo(34,222,104,247);g.moveTo(228,112);g.quadraticCurveTo(222,222,152,247);g.stroke();
- for(const n of['hp'+i]){const q=$(n)?.getContext('2d');if(q){q.clearRect(0,0,240,240);q.drawImage(c,0,0,240,240)}}
+ pub(i)}
+function pub(i){const c=heads[i];for(const n of['hp'+i]){const q=$(n)?.getContext('2d');if(q){q.clearRect(0,0,240,240);q.drawImage(c,0,0,240,240)}}
  if(headTex[i])headTex[i].needsUpdate=true}
 const headTex=[null,null];
 function loadFace(i,s){const k=loadFace.k=(loadFace.k||0)+1;(loadFace.v=loadFace.v||[])[i]=k;const done=()=>{drawHead(i);if(G.mode==='lobby')ui()};if(!s){photos[i]=null;drawHead(i);return}const im=new Image();im.onload=()=>{if(loadFace.v[i]===k){photos[i]=im;done()}};im.src=s}
@@ -438,7 +439,7 @@ let nt=0;function netTick(t){if(!net.on||t-nt<48)return;nt=t;if(net.host){if(G.m
 
 /* ===== foto ===== */
 let cr=null,dr=null;const cc=$('cc'),cx=cc.getContext('2d');$('foto').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openCrop(f)};
-function openCrop(f){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{cr={im,x:0,y:0};$('zoom').value=1.5;$('crop').hidden=false;paint()};im.onerror=()=>{$('foto').textContent='Tente outra foto'};im.src=u}
+function openCrop(f){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{cr={im,x:0,y:0};$('zoom').value=im.width===im.height?1:1.5;$('crop').hidden=false;paint()};im.onerror=()=>{$('foto').textContent='Tente outra foto'};im.src=u}
 function paint(){const{im}=cr,k=320/Math.min(im.width,im.height)*$('zoom').value,w=im.width*k,h=im.height*k,mx=(w-320)/2,my=(h-320)/2;cr.x=clamp(cr.x,-mx,mx);cr.y=clamp(cr.y,-my,my);cx.drawImage(im,160-w/2+cr.x,160-h/2+cr.y,w,h)}
 cc.onpointerdown=e=>{cc.setPointerCapture(e.pointerId);dr=[e.clientX,e.clientY]};cc.onpointermove=e=>{if(!dr||!cr)return;const k=320/cc.clientWidth;cr.x+=(e.clientX-dr[0])*k;cr.y+=(e.clientY-dr[1])*k;dr=[e.clientX,e.clientY];paint()};cc.onpointerup=cc.onpointercancel=()=>dr=null;$('zoom').oninput=()=>cr&&paint();
 $('no').onclick=()=>{$('crop').hidden=true;URL.revokeObjectURL(cr.im.src);cr=null};
