@@ -3,7 +3,7 @@
    1) os dois aparelhos se encontram em um servidor de mensagens (MQTT) e combinam uma chave só deles;
    2) tudo passa criptografado por ali, então funciona em qualquer rede;
    3) se a rede deixar, a conversa muda sozinha para a ligação direta (WebRTC), mais rápida. */
-const BROK=window.BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROK=window.BROKERS||['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const TE=new TextEncoder(),TD=new TextDecoder(),juntar=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o},hexR=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>v.toString(16).padStart(2,'0')).join('');
 const b64=u=>btoa(String.fromCharCode(...u)),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 class Mq{constructor(url,topico,aoLer,aoAbrir){this.ok=false;this.buf=new Uint8Array(0);this.fim=false;const str=s=>{const b=TE.encode(s);return juntar([b.length>>8,b.length&255],b)};this.str=str;const liga=()=>{if(this.fim)return;let w;try{w=this.w=new WebSocket(url,'mqtt')}catch(e){return}w.binaryType='arraybuffer';this.buf=new Uint8Array(0);
